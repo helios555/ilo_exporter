@@ -37,10 +37,10 @@ type APIClient struct {
 type ClientOption func(*APIClient)
 
 // WithInsecure disables TLS certificate validation
-func WithInsecure() ClientOption {
+func WithInsecure(insecure bool) ClientOption {
 	return func(c *APIClient) {
 		tr := &http.Transport{
-			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
+			TLSClientConfig: &tls.Config{InsecureSkipVerify: insecure},
 		}
 		c.client = &http.Client{Transport: tr}
 	}

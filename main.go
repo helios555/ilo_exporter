@@ -33,6 +33,7 @@ var (
 	metricsPath              = flag.String("web.telemetry-path", "/metrics", "Path under which to expose metrics.")
 	username                 = flag.String("api.username", "", "Username")
 	password                 = flag.String("api.password", "", "Password")
+	insecure                 = flag.Bool("api.insecure", true, "disables TLS certificate validation of the target")
 	maxConcurrentRequests    = flag.Uint("api.max-concurrent-requests", 4, "Maximum number of requests sent against API concurrently")
 	tlsEnabled               = flag.Bool("tls.enabled", false, "Enables TLS")
 	tlsCertChainPath         = flag.String("tls.cert-file", "", "Path to TLS cert file")
@@ -129,7 +130,7 @@ func handleMetricsRequest(w http.ResponseWriter, r *http.Request) error {
 
 	reg := prometheus.NewRegistry()
 
-	cl := client.NewClient(host, *username, *password, tracer, client.WithMaxConcurrentRequests(*maxConcurrentRequests), client.WithInsecure(), client.WithDebug())
+	cl := client.NewClient(host, *username, *password, tracer, client.WithMaxConcurrentRequests(*maxConcurrentRequests), client.WithInsecure(*insecure), client.WithDebug())
 	reg.MustRegister(system.NewCollector(ctx, cl, tracer))
 	reg.MustRegister(manager.NewCollector(ctx, cl, tracer))
 	reg.MustRegister(chassis.NewCollector(ctx, cl, tracer))
